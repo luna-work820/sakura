@@ -1,0 +1,327 @@
+@import "tailwindcss";
+
+/* Hide ugly native scrollbars globally while preserving smooth scrolling */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Soft Botanical & Clear Card Pastel Aurora Canvas */
+.lg-canvas {
+  background-color: #f3eef1;
+  background-image:
+    radial-gradient(at 10% 8%, rgba(255, 198, 220, 0.44) 0px, transparent 52%),
+    radial-gradient(at 88% 10%, rgba(255, 158, 192, 0.48) 0px, transparent 52%),
+    radial-gradient(at 90% 48%, rgba(213, 105, 137, 0.26) 0px, transparent 52%),
+    radial-gradient(at 12% 54%, rgba(249, 240, 243, 0.72) 0px, transparent 54%),
+    radial-gradient(at 80% 88%, rgba(244, 159, 194, 0.34) 0px, transparent 52%),
+    radial-gradient(at 16% 88%, rgba(234, 156, 175, 0.42) 0px, transparent 52%);
+  background-attachment: fixed;
+}
+
+/* Fallback canvas tint for Exercise Library */
+.lg-canvas-library {
+  background-color: #f3eef1;
+  background-image:
+    radial-gradient(at 14% 10%, rgba(234, 156, 175, 0.44) 0px, transparent 50%),
+    radial-gradient(at 86% 14%, rgba(255, 196, 218, 0.38) 0px, transparent 50%),
+    radial-gradient(at 50% 92%, rgba(213, 105, 137, 0.28) 0px, transparent 58%);
+  background-attachment: fixed;
+}
+
+/* Ultra-clear ~10% Liquid Glass & lively Sakura spring motion system */
+@layer components {
+  .glass-card {
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      transform 250ms ease-out,
+      box-shadow 250ms ease-out,
+      border-color 250ms ease-out,
+      background 220ms ease-out;
+  }
+
+  .glass-card-rim {
+    z-index: 0;
+    background: linear-gradient(
+      142deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 32%,
+      rgba(255, 255, 255, 0) 60%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+  }
+
+  .glass-card-inner-bevel {
+    z-index: 0;
+    border: 0.5px solid rgba(255, 255, 255, 0.38);
+    box-shadow:
+      inset 0 0.5px 1.5px rgba(255, 255, 255, 0.28),
+      inset 0 -0.5px 1.5px rgba(244, 159, 194, 0.12);
+  }
+
+  .glass-card-live-sheen {
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.03) 34%,
+      rgba(255, 255, 255, 0) 60%,
+      rgba(255, 196, 224, 0.1) 100%
+    );
+  }
+
+  /* ~10% opacity crystal glass button/pill */
+  .lg-glass {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px) saturate(160%) brightness(1.04);
+    -webkit-backdrop-filter: blur(10px) saturate(160%) brightness(1.04);
+    border-width: 0.5px;
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.58);
+    box-shadow:
+      inset 0 0.5px 1px rgba(255, 255, 255, 0.55),
+      0 6px 18px -10px var(--lg-shadow, rgba(126, 92, 78, 0.22));
+    transition:
+      transform 250ms ease-out,
+      box-shadow 250ms ease-out,
+      background 200ms ease-out,
+      filter 200ms ease-out;
+  }
+
+  .lg-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 40%,
+      rgba(255, 255, 255, 0) 65%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+    pointer-events: none;
+  }
+
+  .lg-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0.5px;
+    border-radius: inherit;
+    border: 0.5px solid rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+  }
+
+  .lg-glass:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.01);
+    box-shadow:
+      inset 0 0.5px 1.5px rgba(255, 255, 255, 0.72),
+      0 10px 22px -8px var(--lg-shadow, rgba(213, 105, 137, 0.28));
+  }
+
+  .lg-glass:active:not(:disabled) {
+    transform: scale(0.96);
+    filter: brightness(1.04);
+  }
+
+  .lg-glass-clear {
+    background: linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.07) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.62);
+    --lg-shadow: rgba(155, 123, 109, 0.2);
+  }
+
+  .lg-glass-tinted {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 154, 188, 0.22) 0%,
+      rgba(213, 105, 137, 0.18) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.68);
+    --lg-shadow: rgba(213, 105, 137, 0.34);
+  }
+
+  .lg-glass-pill-row {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 0.5px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+      inset 0 0.5px 1px rgba(255, 255, 255, 0.55),
+      0 8px 20px -10px rgba(126, 92, 78, 0.22);
+  }
+
+  /* Tactile interactive class for custom cards/buttons */
+  .lg-spring-btn {
+    transition:
+      transform 250ms ease-out,
+      box-shadow 220ms ease-out,
+      background-color 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+
+  .lg-spring-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .lg-spring-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .lg-bounce-enter {
+    animation: lg-card-enter 250ms ease-out both;
+  }
+
+  .lg-modal-enter {
+    animation: lg-modal-pop 250ms ease-out both;
+  }
+
+  .lg-dropdown-pop {
+    transform-origin: top center;
+    animation: lg-dropdown-spring 220ms ease-out both;
+  }
+
+  .lg-sakura-float {
+    animation: none;
+  }
+
+  .lg-danmaku-item {
+    transform: translate3d(105vw, 0, 0);
+    animation-name: lg-danmaku-fly;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    will-change: transform, opacity;
+  }
+}
+
+@keyframes lg-danmaku-fly {
+  0% {
+    opacity: 0;
+    transform: translate3d(104vw, 0, 0);
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0);
+  }
+}
+
+@keyframes lg-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lg-modal-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes lg-dropdown-spring {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.92) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1) translateY(0);
+  }
+}
+
+@keyframes crystal-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05) rotate(18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(36deg);
+  }
+}
+
+@keyframes crystal-overlay-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes crystal-pendant-fade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.crystal-sparkle-star {
+  animation: crystal-sparkle-pop 520ms ease-out both;
+  will-change: transform, opacity;
+}
+
+.crystal-overlay-fade {
+  animation: crystal-overlay-fade 200ms ease-out both;
+}
+
+.crystal-pendant-fade {
+  animation: crystal-pendant-fade 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-bounce-enter,
+  .lg-modal-enter,
+  .lg-dropdown-pop,
+  .lg-danmaku-item,
+  .lg-spring-btn,
+  .lg-spring-btn:hover:not(:disabled),
+  .lg-spring-btn:active:not(:disabled),
+  .lg-glass,
+  .lg-glass:hover:not(:disabled),
+  .lg-glass:active:not(:disabled),
+  .crystal-sparkle-star,
+  .crystal-overlay-fade,
+  .crystal-pendant-fade {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

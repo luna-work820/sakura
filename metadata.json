@@ -1,0 +1,6 @@
+{
+  "name": "Poupée Fitness - 法式复古洋娃娃健身工坊",
+  "description": "法式复古洋娃娃风格的个人健身PWA应用，支持自定义动作库、个性化训练计划、每日打卡图表记录与AI智能训练分析推荐。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

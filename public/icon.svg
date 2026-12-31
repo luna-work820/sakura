@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE8EF" />
+      <stop offset="50%" stop-color="#F3EEF1" />
+      <stop offset="100%" stop-color="#E8F4D2" />
+    </linearGradient>
+    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EA9CAF" />
+      <stop offset="100%" stop-color="#D56989" />
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#D56989" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Background with scalloped delicate frame -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" />
+  <rect x="24" y="24" width="464" height="464" rx="104" fill="none" stroke="#EA9CAF" stroke-width="3" stroke-dasharray="8 6" opacity="0.8" />
+  <circle cx="256" cy="256" r="190" fill="#FFFFFF" opacity="0.75" filter="url(#softShadow)" />
+  <circle cx="256" cy="256" r="182" fill="none" stroke="#C2DC80" stroke-width="2" stroke-dasharray="4 4" />
+
+  <!-- Rococo Ribbon & Bow -->
+  <g transform="translate(256, 175)" filter="url(#softShadow)">
+    <!-- Bow Loops -->
+    <path d="M 0,0 C -50,-55 -110,-35 -100,20 C -90,60 -25,25 0,5 Z" fill="url(#ribbonGrad)" />
+    <path d="M 0,0 C 50,-55 110,-35 100,20 C 90,60 25,25 0,5 Z" fill="url(#ribbonGrad)" />
+    <!-- Ribbon knot -->
+    <circle cx="0" cy="0" r="18" fill="#FCEFF4" stroke="#D56989" stroke-width="4" />
+    <!-- Ribbon tails -->
+    <path d="M -8,12 C -25,45 -55,95 -45,120 C -40,110 -25,100 -12,105 C 0,80 -2,40 -2,15 Z" fill="url(#ribbonGrad)" opacity="0.9" />
+    <path d="M 8,12 C 25,45 55,95 45,120 C 40,110 25,100 12,105 C 0,80 2,40 2,15 Z" fill="url(#ribbonGrad)" opacity="0.9" />
+  </g>
+
+  <!-- Petite Rococo Dumbbell with Flowers -->
+  <g transform="translate(256, 330)">
+    <!-- Bar -->
+    <rect x="-100" y="-8" width="200" height="16" rx="8" fill="#D56989" />
+    <!-- Left Weight -->
+    <rect x="-135" y="-36" width="35" height="72" rx="12" fill="#EA9CAF" stroke="#D56989" stroke-width="4" />
+    <circle cx="-118" cy="0" r="6" fill="#FFFFFF" />
+    <!-- Right Weight -->
+    <rect x="100" y="-36" width="35" height="72" rx="12" fill="#EA9CAF" stroke="#D56989" stroke-width="4" />
+    <circle cx="118" cy="0" r="6" fill="#FFFFFF" />
+    <!-- Vintage Floral Leaf Accents -->
+    <path d="M -50,-15 C -65,-30 -40,-35 -35,-20 Z" fill="#C2DC80" />
+    <path d="M 50,-15 C 65,-30 40,-35 35,-20 Z" fill="#C2DC80" />
+  </g>
+
+  <!-- Tiny pearls & stars -->
+  <circle cx="150" cy="140" r="6" fill="#EA9CAF" />
+  <circle cx="362" cy="140" r="6" fill="#EA9CAF" />
+  <circle cx="130" cy="380" r="5" fill="#C2DC80" />
+  <circle cx="382" cy="380" r="5" fill="#C2DC80" />
+</svg>
