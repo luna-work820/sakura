@@ -12,7 +12,7 @@ interface BodyContourCardProps {
 type BodyZoneId = 'upper' | 'core' | 'hip' | 'lower';
 
 interface DetailMetricDef {
-  key: keyof BodyMeasurements | 'targetWeightKg' | 'weeklyTargetSessions' | 'legRatio';
+  key: keyof BodyMeasurements | 'weeklyTargetSessions' | 'legRatio';
   label: string;
   unit: string;
 }
@@ -34,7 +34,6 @@ const ZONE_META: Record<BodyZoneId, { title: string; metrics: DetailMetricDef[] 
     metrics: [
       { key: 'waistCm', label: '腰围', unit: 'cm' },
       { key: 'sittingHeightCm', label: '坐高', unit: 'cm' },
-      { key: 'targetWeightKg', label: '目标体重', unit: 'kg' },
       { key: 'weeklyTargetSessions', label: '周目标', unit: '次' },
     ],
   },
@@ -118,7 +117,6 @@ export const BodyContourCard: React.FC<BodyContourCardProps> = ({
   }, [m]);
 
   const getMetricValue = (key: DetailMetricDef['key']): string | number => {
-    if (key === 'targetWeightKg') return userProfile.targetWeightKg;
     if (key === 'weeklyTargetSessions') return userProfile.weeklyTargetSessions;
     if (key === 'legRatio') return computed.legRatio;
     return m[key];
@@ -177,11 +175,11 @@ export const BodyContourCard: React.FC<BodyContourCardProps> = ({
           }}
           className="absolute top-3.5 right-4 z-10 text-xs font-medium text-[#AB1E56] hover:opacity-75 cursor-pointer"
         >
-          训练偏好
+          数据与偏好
         </button>
       )}
       <div className="grid grid-cols-[96px_1fr] gap-5 items-center pt-1">
-        {/* 左侧：与动作库同款女性人体高亮图 */}
+        {/* 左侧：人体高亮图 */}
         <div
           onClick={(e) => e.stopPropagation()}
           onMouseOver={handleSvgMouseOver}
@@ -190,7 +188,7 @@ export const BodyContourCard: React.FC<BodyContourCardProps> = ({
         >
           <Body
             data={bodyData}
-            gender="female"
+            gender={userProfile.gender === 'male' ? 'male' : 'female'}
             side="front"
             scale={0.44}
             colors={BODY_COLORS}

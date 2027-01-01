@@ -1,6 +1,12 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ExerciseItem } from '../../types';
-import { CATEGORY_LABELS, VINTAGE_STICKER_PRESETS } from '../../data/defaultExercises';
+import {
+  CATEGORY_LABELS,
+  EQUIPMENT_FILTER_OPTIONS,
+  VINTAGE_STICKER_PRESETS,
+  getEquipmentSearchAliases,
+  matchesEquipmentFilter,
+} from '../../data/defaultExercises';
 import openExercisesData from '../../data/openExercisesBundle.json';
 import { GlassSelect, GlassSelectOption } from '../liquid-glass/glass-select';
 import {
@@ -47,13 +53,16 @@ export const AddExerciseToDayModal: React.FC<AddExerciseToDayModalProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [selectedEquipment, setSelectedEquipment] = useState<string>('ALL');
   const [visibleCount, setVisibleCount] = useState(MODAL_BATCH_SIZE);
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const mergedList = useMemo(() => {
+    const normalizeName = (name: string) =>
+      name.replace(/[（(][^）)]*[）)]/g, '').replace(/\s+/g, '').toLowerCase();
     const localIds = new Set(exercises.map((e) => e.id));
-    const localNames = new Set(exercises.map((e) => e.name.trim().toLowerCase()));
+    const seenNames = new Set(exercises.map((e) => normalizeName(e.name)));
     const q = searchQuery.trim().toLowerCase();
 
     const matchesFilter = (ex: ExerciseItem) => {
@@ -63,28 +72,37 @@ export const AddExerciseToDayModal: React.FC<AddExerciseToDayModalProps> = ({
           (selectedCategory === 'GLUTES' || selectedCategory === 'LEGS');
         if (ex.category !== selectedCategory && !legacyMatch) return false;
       }
+      if (!matchesEquipmentFilter(selectedEquipment, ex.equipment, ex.name)) {
+        return false;
+      }
       if (q) {
-        const hay = `${ex.name} ${ex.targetMuscle} ${ex.equipment}`.toLowerCase();
+        const powerHint = ex.goalTags?.includes('POWER') ? '爆发力 爆发 举重' : '';
+        const cardioHint =
+          ex.category === 'CARDIO' || ex.goalTags?.includes('CARDIO') ? '有氧 心肺' : '';
+        const gearHint = getEquipmentSearchAliases(ex.equipment, ex.name);
+        const hay = `${ex.name} ${ex.targetMuscle} ${ex.equipment} ${powerHint} ${cardioHint} ${gearHint}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     };
 
     const filteredLocal = exercises.filter(matchesFilter);
-    const filteredBundled = BUNDLED_OPEN_EXERCISES.filter(
-      (item) =>
-        !localIds.has(item.id) &&
-        !localNames.has(item.name.trim().toLowerCase()) &&
-        matchesFilter(item)
-    );
+    const filteredBundled = BUNDLED_OPEN_EXERCISES.filter((item) => {
+      if (localIds.has(item.id)) return false;
+      const norm = normalizeName(item.name);
+      if (seenNames.has(norm)) return false;
+      if (!matchesFilter(item)) return false;
+      seenNames.add(norm);
+      return true;
+    });
     return [...filteredLocal, ...filteredBundled];
-  }, [exercises, selectedCategory, searchQuery]);
+  }, [exercises, selectedCategory, selectedEquipment, searchQuery]);
 
   useEffect(() => {
     if (isOpen) {
       setVisibleCount(MODAL_BATCH_SIZE);
     }
-  }, [isOpen, selectedCategory, searchQuery]);
+  }, [isOpen, selectedCategory, selectedEquipment, searchQuery]);
 
   useEffect(() => {
     const sentinel = loadMoreRef.current;
@@ -131,36 +149,55 @@ export const AddExerciseToDayModal: React.FC<AddExerciseToDayModalProps> = ({
         ) : undefined
       }
     >
-      {/* Search & category filter */}
-      <div className="shrink-0 px-3.5 py-2.5 border-b-[0.5px] border-[#D56989]/18 flex items-center gap-2">
+      {/* Search & body part / equipment filter */}
+      <div className="shrink-0 px-3.5 py-2.5 border-b-[0.5px] border-[#D56989]/18 space-y-2">
         <div
           style={LIGHT_CONTROL_STYLE}
-          className="relative flex-1 min-w-0 flex items-center h-9 rounded-[10px] border-[0.5px] text-[#7E5C4E]"
+          className="relative w-full flex items-center h-9 rounded-[10px] border-[0.5px] text-[#7E5C4E]"
         >
           <Search className="ml-2.5 w-3.5 h-3.5 text-[#997284] pointer-events-none shrink-0" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="搜索动作"
+            placeholder="搜索动作、肌群或器械"
             className="flex-1 min-w-0 h-full bg-transparent pl-2 pr-2.5 text-xs text-[#7E5C4E] placeholder:text-[#A07B8C] focus:outline-hidden"
           />
         </div>
 
-        <GlassSelect
-          flat={true}
-          textTone="dark"
-          label="部位"
-          hideLabel
-          value={selectedCategory}
-          onValueChange={(next) => {
-            if (next) setSelectedCategory(next);
-          }}
-          options={CATEGORY_OPTIONS}
-          className="w-[88px] shrink-0"
-          triggerStyle={LIGHT_CONTROL_STYLE}
-          triggerClassName="lg-spring-btn flex h-9 w-full cursor-pointer items-center justify-between rounded-[10px] border-[0.5px] px-2.5 text-xs font-bold text-[#7E5C4E] outline-none select-none hover:bg-white/75"
-        />
+        <div className="grid grid-cols-2 gap-2">
+          <GlassSelect
+            flat={true}
+            textTone="dark"
+            label="部位"
+            hideLabel
+            value={selectedCategory}
+            onValueChange={(next) => {
+              if (next) setSelectedCategory(next);
+            }}
+            options={CATEGORY_OPTIONS}
+            className="w-full min-w-0"
+            triggerStyle={LIGHT_CONTROL_STYLE}
+            triggerClassName="lg-spring-btn flex h-8 w-full cursor-pointer items-center justify-between rounded-[10px] border-[0.5px] px-2.5 text-xs font-bold text-[#7E5C4E] outline-none select-none hover:bg-white/75"
+          />
+          <GlassSelect
+            flat={true}
+            textTone="dark"
+            label="器械"
+            hideLabel
+            search="搜索器械"
+            empty="无匹配器械"
+            value={selectedEquipment}
+            onValueChange={(next) => {
+              if (next) setSelectedEquipment(next);
+            }}
+            options={EQUIPMENT_FILTER_OPTIONS}
+            className="w-full min-w-0"
+            contentClassName="min-w-[228px]"
+            triggerStyle={LIGHT_CONTROL_STYLE}
+            triggerClassName="lg-spring-btn flex h-8 w-full cursor-pointer items-center justify-between rounded-[10px] border-[0.5px] px-2.5 text-xs font-bold text-[#7E5C4E] outline-none select-none hover:bg-white/75"
+          />
+        </div>
       </div>
 
       {/* Exercise List */}
@@ -190,7 +227,11 @@ export const AddExerciseToDayModal: React.FC<AddExerciseToDayModalProps> = ({
                       alt={ex.name}
                       loading={idx < 6 ? 'eager' : 'lazy'}
                       decoding="async"
-                      className="w-full h-full object-contain bg-white"
+                      className={`w-full h-full ${
+                        ex.coverImage.includes('hasaneyldrm/exercises-dataset')
+                          ? 'object-cover object-center bg-[#F4F4F4]'
+                          : 'object-contain bg-white'
+                      }`}
                       referrerPolicy="no-referrer"
                       onError={() =>
                         setFailedImageIds((prev) => ({ ...prev, [ex.id]: true }))

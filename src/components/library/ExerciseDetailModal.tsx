@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ExerciseItem, VideoLinkItem, WorkoutLog } from '../../types';
-import { CATEGORY_LABELS, VINTAGE_STICKER_PRESETS } from '../../data/defaultExercises';
+import { BodyGender, ExerciseItem, VideoLinkItem, WorkoutLog } from '../../types';
+import {
+  CATEGORY_LABELS,
+  VINTAGE_STICKER_PRESETS,
+  getSpecificEquipmentLabel,
+} from '../../data/defaultExercises';
 import { VintageGarlandDivider } from '../common/VintageRibbonDecoration';
 import { TargetMuscleMap } from '../common/TargetMuscleMap';
 import {
@@ -12,7 +16,7 @@ import {
   PINK_MODAL_BTN_PRIMARY_CLASS,
   PinkFrameModal,
 } from '../common/PinkFrameModal';
-import { parseEmbedVideoUrl } from '../../utils/videoEmbed';
+import { buildYoutubeEmbedUrl, parseEmbedVideoUrl } from '../../utils/videoEmbed';
 import { computeExerciseHistory, ExerciseHistorySnapshot } from '../../utils/trainingAnalytics';
 import { playSfx } from '../../utils/soundFx';
 import {
@@ -30,6 +34,7 @@ import {
 interface ExerciseDetailModalProps {
   exercise: ExerciseItem | null;
   workoutLogs?: WorkoutLog[];
+  bodyGender?: BodyGender;
   onClose: () => void;
   onAddToPlan?: (exercise: ExerciseItem) => void;
   onEdit?: (exercise: ExerciseItem) => void;
@@ -230,6 +235,7 @@ const ExerciseHistoryChart: React.FC<{ snapshot: ExerciseHistorySnapshot; label:
 export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
   exercise,
   workoutLogs,
+  bodyGender = 'female',
   onClose,
   onAddToPlan,
   onEdit,
@@ -242,6 +248,11 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
     exercise && VINTAGE_STICKER_PRESETS.some((s) => s.emoji === exercise.coverImage)
   );
   const hasImagePreview = Boolean(exercise?.coverImage && !isSticker);
+  const isAnimatedImage = Boolean(
+    exercise?.coverImage &&
+      (/\.gif(\?.*)?$/i.test(exercise.coverImage) ||
+        /\/previews\/[^/]+\.webp(\?.*)?$/i.test(exercise.coverImage))
+  );
 
   const [activeTab, setActiveTab] = useState<'tutorial' | 'history'>('tutorial');
   const [mediaMode, setMediaMode] = useState<'video' | 'gif'>(isDirectVideo ? 'video' : 'gif');
@@ -444,7 +455,11 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
                 muted
                 playsInline
                 preload="metadata"
-                className="w-full h-full object-contain bg-black"
+                className={`w-full h-full ${
+                  exercise.videoUrl?.includes('hasaneyldrm/exercises-dataset')
+                    ? 'object-cover object-center bg-[#F4F4F4]'
+                    : 'object-contain bg-black'
+                }`}
               />
             ) : showImagePreview ? (
               <img
@@ -463,7 +478,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
               </div>
             )}
 
-            {isDirectVideo && showImagePreview && (
+            {isDirectVideo && showImagePreview && isAnimatedImage && (
               <div className="absolute top-2 left-2 flex items-center rounded-full bg-white/52 border-[0.5px] border-[#E7C2D2] backdrop-blur-md p-0.5 text-xs">
                 <button
                   type="button"
@@ -493,15 +508,16 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
             )}
 
             <div className="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-white/52 border-[0.5px] border-[#E7C2D2] backdrop-blur-md text-[#7E5C4E] text-xs font-medium pointer-events-none">
-              {exercise.equipment || '自重'}
+              {getSpecificEquipmentLabel(exercise.equipment, exercise.name)}
             </div>
           </div>
 
-          {/* Female Anatomy Target Muscle Map */}
+          {/* Anatomy Target Muscle Map */}
           <TargetMuscleMap
             targetMuscle={exercise.targetMuscle}
             category={exercise.category}
             exerciseName={exercise.name}
+            gender={bodyGender}
           />
 
           {/* Reference Videos */}
@@ -579,12 +595,16 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
                       {isPlaying && (
                         <div className="w-full aspect-video bg-black border-t-[0.5px] border-[#E7DAE0]">
                           <iframe
-                            src={vid.embedUrl}
+                            src={
+                              vid.platform === 'youtube'
+                                ? buildYoutubeEmbedUrl(vid.videoId, vid.startSeconds, true)
+                                : vid.embedUrl
+                            }
                             title={vid.title || vid.videoId}
                             className="w-full h-full border-0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                             allowFullScreen
-                            referrerPolicy="no-referrer"
+                            referrerPolicy="strict-origin-when-cross-origin"
                           />
                         </div>
                       )}

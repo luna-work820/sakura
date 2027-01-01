@@ -43,6 +43,7 @@ class AppErrorBoundary extends Component<{children: ReactNode}, ErrorBoundarySta
 
   private handleResetAndReload = () => {
     try {
+      localStorage.removeItem('poupee_fitness_db_v5');
       localStorage.removeItem('poupee_fitness_db_v4');
     } catch {
       // Ignore storage access errors

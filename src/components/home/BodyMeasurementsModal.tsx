@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import Body, { ExtendedBodyPart, Slug } from '@mjcdev/react-body-highlighter';
 import {
+  BodyGender,
   BodyMeasurements,
   CoachContextProfile,
   ExperienceLevel,
@@ -32,6 +34,43 @@ interface NumericFieldDef {
   unit: string;
   step: number;
 }
+
+const BODY_PREVIEW_COLORS = ['#F1E7EB', '#D6B7C6', '#F8EEF2'];
+
+const BODY_PREVIEW_SLUGS: Slug[] = [
+  'neck',
+  'trapezius',
+  'deltoids',
+  'chest',
+  'biceps',
+  'triceps',
+  'forearm',
+  'hands',
+  'upper-back',
+  'abs',
+  'obliques',
+  'lower-back',
+  'gluteal',
+  'adductors',
+  'quadriceps',
+  'hamstring',
+  'knees',
+  'tibialis',
+  'calves',
+  'ankles',
+  'feet',
+];
+
+const BODY_PREVIEW_DATA: ExtendedBodyPart[] = [
+  ...BODY_PREVIEW_SLUGS.map((slug) => ({ slug, intensity: 1 })),
+  { slug: 'hair', intensity: 2 },
+  { slug: 'head', intensity: 3 },
+];
+
+const GENDER_OPTIONS: Array<{ value: BodyGender; label: string }> = [
+  { value: 'female', label: '女' },
+  { value: 'male', label: '男' },
+];
 
 const BASIC_PROFILE_FIELDS: Array<{
   key: 'heightCm' | 'weightKg';
@@ -105,7 +144,11 @@ const PARQ_ITEMS: Array<{
 }> = [
   { key: 'heartCondition', label: '心血管提示' },
   { key: 'chestPain', label: '运动胸痛' },
+  { key: 'dizziness', label: '头晕或晕厥' },
   { key: 'jointRestriction', label: '骨关节医嘱限制' },
+  { key: 'bloodPressureMeds', label: '血压/心脏处方药' },
+  { key: 'chronicCondition', label: '呼吸或代谢慢病' },
+  { key: 'recentSurgeryOrPregnancy', label: '近期手术或特殊恢复' },
 ];
 
 function buildInitialContext(userProfile: UserProfile): CoachContextProfile {
@@ -118,7 +161,13 @@ function buildInitialContext(userProfile: UserProfile): CoachContextProfile {
       parqFlags: {
         heartCondition: Boolean(userProfile.coachContext.parqFlags?.heartCondition),
         chestPain: Boolean(userProfile.coachContext.parqFlags?.chestPain),
+        dizziness: Boolean(userProfile.coachContext.parqFlags?.dizziness),
         jointRestriction: Boolean(userProfile.coachContext.parqFlags?.jointRestriction),
+        bloodPressureMeds: Boolean(userProfile.coachContext.parqFlags?.bloodPressureMeds),
+        chronicCondition: Boolean(userProfile.coachContext.parqFlags?.chronicCondition),
+        recentSurgeryOrPregnancy: Boolean(
+          userProfile.coachContext.parqFlags?.recentSurgeryOrPregnancy
+        ),
       },
       extraNote: userProfile.coachContext.extraNote || '',
     };
@@ -141,7 +190,11 @@ function buildInitialContext(userProfile: UserProfile): CoachContextProfile {
     parqFlags: {
       heartCondition: false,
       chestPain: false,
+      dizziness: false,
       jointRestriction: false,
+      bloodPressureMeds: false,
+      chronicCondition: false,
+      recentSurgeryOrPregnancy: false,
     },
     extraNote: legacyNotes.join('；'),
   };
@@ -155,6 +208,9 @@ export const BodyMeasurementsModal: React.FC<BodyMeasurementsModalProps> = ({
   onSave,
 }) => {
   const [activeTab, setActiveTab] = useState<ProfileModalTab>(initialTab);
+  const [gender, setGender] = useState<BodyGender>(
+    userProfile.gender === 'male' ? 'male' : 'female'
+  );
   const [measurements, setMeasurements] = useState<BodyMeasurements>(userProfile.bodyMeasurements);
   const [ctx, setCtx] = useState<CoachContextProfile>(() => buildInitialContext(userProfile));
   const [parqOpen, setParqOpen] = useState(false);
@@ -162,6 +218,7 @@ export const BodyMeasurementsModal: React.FC<BodyMeasurementsModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setActiveTab(initialTab);
+    setGender(userProfile.gender === 'male' ? 'male' : 'female');
     setMeasurements(userProfile.bodyMeasurements);
     setCtx(buildInitialContext(userProfile));
     setParqOpen(false);
@@ -267,9 +324,9 @@ export const BodyMeasurementsModal: React.FC<BodyMeasurementsModalProps> = ({
     };
     onSave({
       ...userProfile,
+      gender,
       heightCm: updatedMeasurements.heightCm,
       currentWeightKg: updatedMeasurements.weightKg,
-      targetWeightKg: userProfile.targetWeightKg,
       weeklyTargetSessions: cleanedCtx.daysPerWeek,
       bodyMeasurements: updatedMeasurements,
       coachContext: cleanedCtx,
@@ -362,6 +419,60 @@ export const BodyMeasurementsModal: React.FC<BodyMeasurementsModalProps> = ({
               </div>
             </div>
           </div>
+
+          {/* 性别与身体图示 */}
+          <section className="space-y-2.5 pb-3 border-b-[0.5px] border-[#D56989]/20">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#9B7B6D] shrink-0">性别</span>
+              <div className="inline-flex items-center gap-1.5">
+                {GENDER_OPTIONS.map((opt) => {
+                  const active = gender === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        playSfx('tap');
+                        setGender(opt.value);
+                      }}
+                      className={`min-w-[44px] px-3 py-1 rounded-[10px] border-[0.5px] text-xs cursor-pointer transition-colors duration-[250ms] ease-out ${
+                        active
+                          ? 'bg-[#FADAE7]/85 border-[#E297B4] text-[#8E1B4A] font-bold'
+                          : 'bg-white/55 border-[#E5D3DC] text-[#7E5C4E] hover:bg-white/80'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 items-center justify-items-center pt-0.5 select-none">
+              <div className="flex flex-col items-center">
+                <Body
+                  data={BODY_PREVIEW_DATA}
+                  gender={gender}
+                  side="front"
+                  scale={0.34}
+                  colors={BODY_PREVIEW_COLORS}
+                  border="#B39689"
+                />
+                <span className="text-xs text-[#9B7B6D] mt-0.5">正面</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <Body
+                  data={BODY_PREVIEW_DATA}
+                  gender={gender}
+                  side="back"
+                  scale={0.34}
+                  colors={BODY_PREVIEW_COLORS}
+                  border="#B39689"
+                />
+                <span className="text-xs text-[#9B7B6D] mt-0.5">背面</span>
+              </div>
+            </div>
+          </section>
 
           {/* 基础指标 */}
           <section className="space-y-2">

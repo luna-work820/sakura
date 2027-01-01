@@ -48,16 +48,23 @@ export function isBilibiliShortUrl(urlStr: string): boolean {
   }
 }
 
-export function buildYoutubeEmbedUrl(videoId: string, startSeconds?: number): string {
+export function buildYoutubeEmbedUrl(
+  videoId: string,
+  startSeconds?: number,
+  autoplay = false
+): string {
   const params = new URLSearchParams({
     rel: '0',
     modestbranding: '1',
     playsinline: '1',
   });
+  if (autoplay) {
+    params.set('autoplay', '1');
+  }
   if (startSeconds && startSeconds > 0) {
     params.set('start', String(startSeconds));
   }
-  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+  return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
 }
 
 export function buildBilibiliEmbedUrl(

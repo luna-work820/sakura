@@ -135,10 +135,10 @@ export const TarotDeckPage: React.FC<TarotDeckPageProps> = ({
     if (!dragStartRef.current?.active) return;
     const dx = e.clientX - dragStartRef.current.x;
     const dy = e.clientY - dragStartRef.current.y;
-    if (Math.abs(dx) > 6) {
+    if (Math.abs(dx) > 12) {
       dragStartRef.current.moved = true;
     }
-    if (Math.abs(dy) > Math.abs(dx) * 1.4 && Math.abs(dx) < 10) {
+    if (Math.abs(dy) > Math.abs(dx) * 1.4 && Math.abs(dx) < 14) {
       dragStartRef.current = null;
       setDragOffsetX(0);
       return;
@@ -154,13 +154,14 @@ export const TarotDeckPage: React.FC<TarotDeckPageProps> = ({
       return;
     }
     const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
     setDragOffsetX(0);
 
     if (dx <= -44) {
       goNext();
     } else if (dx >= 44) {
       goPrev();
-    } else if (!start.moved) {
+    } else if (!start.moved && Math.abs(dx) <= 12 && Math.abs(dy) <= 18) {
       const rect = e.currentTarget.getBoundingClientRect();
       const relX = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
       if (relX < 0.2 && safeIndex > 0) {
@@ -219,6 +220,8 @@ export const TarotDeckPage: React.FC<TarotDeckPageProps> = ({
     setActiveIndex(planDays.length);
     setIsCreateOpen(false);
     setNewName('');
+    setNewCategory('LEGS_GLUTES');
+    setNewGoalType('HYPERTROPHY');
   };
 
   return (

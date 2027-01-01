@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import Body, { ExtendedBodyPart, Slug } from '@mjcdev/react-body-highlighter';
-import { MuscleCategory } from '../../types';
+import { BodyGender, MuscleCategory } from '../../types';
 
 interface TargetMuscleMapProps {
   targetMuscle: string;
   category: MuscleCategory;
   exerciseName?: string;
+  gender?: BodyGender;
 }
 
 const SLUG_LABELS: Partial<Record<Slug, string>> = {
@@ -104,6 +105,7 @@ export const TargetMuscleMap: React.FC<TargetMuscleMapProps> = ({
   targetMuscle,
   category,
   exerciseName = '',
+  gender = 'female',
 }) => {
   const [hoveredSlug, setHoveredSlug] = useState<Slug | null>(null);
   const [clickedSlug, setClickedSlug] = useState<Slug | null>(null);
@@ -194,7 +196,7 @@ export const TargetMuscleMap: React.FC<TargetMuscleMapProps> = ({
         <div className="flex flex-col items-center">
           <Body
             data={bodyData}
-            gender="female"
+            gender={gender}
             side="front"
             scale={0.48}
             colors={MUSCLE_COLORS}
@@ -209,7 +211,7 @@ export const TargetMuscleMap: React.FC<TargetMuscleMapProps> = ({
         <div className="flex flex-col items-center">
           <Body
             data={bodyData}
-            gender="female"
+            gender={gender}
             side="back"
             scale={0.48}
             colors={MUSCLE_COLORS}

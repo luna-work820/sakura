@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { UserProfile, BodyMeasurements, WorkoutLog, PlanDay } from '../../types';
+import { BodyGender, UserProfile, BodyMeasurements, WorkoutLog, PlanDay } from '../../types';
 import { triggerHaptic } from '../../utils/storage';
 import { playSfx } from '../../utils/soundFx';
 import { calculateMuscleRadarData } from '../../data/openSourceFitnessHub';
@@ -25,11 +25,11 @@ interface PersonalDataPageProps {
 }
 
 const BIG_FIVE_DEFAULTS = [
-  { exercise: '深蹲', date1: '2026-08-16', val1: '20 kg', date2: '2026-11-08', val2: '30 kg', growth: '+50%', previousKg: 20, currentKg: 30, targetKg: 60 },
-  { exercise: '卧推', date1: '2026-08-16', val1: '20 kg', date2: '2026-11-08', val2: '30 kg', growth: '+50%', previousKg: 20, currentKg: 30, targetKg: 40 },
-  { exercise: '硬拉', date1: '2026-08-16', val1: '45 kg', date2: '2026-11-08', val2: '60 kg', growth: '+33.3%', previousKg: 45, currentKg: 60, targetKg: 70 },
-  { exercise: '高翻', date1: '2026-08-16', val1: '20 kg', date2: '2026-11-08', val2: '30 kg', growth: '+50%', previousKg: 20, currentKg: 30, targetKg: 45 },
-  { exercise: '地雷管', date1: '2026-08-16', val1: '5 kg', date2: '2026-11-08', val2: '10 kg', growth: '+100%', previousKg: 5, currentKg: 10, targetKg: 20 },
+  { exercise: '深蹲', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
+  { exercise: '卧推', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
+  { exercise: '硬拉', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
+  { exercise: '高翻', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
+  { exercise: '地雷管', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
 ];
 
 const FROSTED_PANEL_STYLE: React.CSSProperties = {
@@ -137,8 +137,10 @@ export const PersonalDataPage: React.FC<PersonalDataPageProps> = ({
     section: ChartEditorSection;
   }>({ open: false, section: 'trend' });
   const [name, setName] = useState(userProfile.name);
+  const [gender, setGender] = useState<BodyGender>(
+    userProfile.gender === 'male' ? 'male' : 'female'
+  );
   const [targetGoal, setTargetGoal] = useState(userProfile.targetGoal);
-  const [targetWeightKg, setTargetWeightKg] = useState(userProfile.targetWeightKg);
   const [weeklyTargetSessions, setWeeklyTargetSessions] = useState(
     userProfile.weeklyTargetSessions
   );
@@ -218,11 +220,11 @@ export const PersonalDataPage: React.FC<PersonalDataPageProps> = ({
 
     onSave({
       ...userProfile,
+      gender,
       name: name.trim() || userProfile.name,
       targetGoal: targetGoal.trim() || userProfile.targetGoal,
       heightCm: updatedMeasurements.heightCm,
       currentWeightKg: updatedMeasurements.weightKg,
-      targetWeightKg,
       weeklyTargetSessions,
       bodyMeasurements: updatedMeasurements,
       strengthProgress,
@@ -259,7 +261,7 @@ export const PersonalDataPage: React.FC<PersonalDataPageProps> = ({
 
       {/* 核心围度与比例概览 */}
       <div style={FROSTED_PANEL_STYLE} className="rounded-[20px] border-[0.5px] p-3.5 lg-bounce-enter">
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="grid grid-cols-2 gap-2 text-center">
           <div className="p-2 rounded-xl bg-white/90 border-[0.5px] border-[#E7DAE0]">
             <span className="text-xs text-[#9B7B6D] block">BMI</span>
             <span className="font-mono text-sm font-bold text-[#AB1E56]">{computedBmi}</span>
@@ -267,12 +269,6 @@ export const PersonalDataPage: React.FC<PersonalDataPageProps> = ({
           <div className="p-2 rounded-xl bg-white/90 border-[0.5px] border-[#E7DAE0]">
             <span className="text-xs text-[#9B7B6D] block">腰臀比</span>
             <span className="font-mono text-sm font-bold text-[#AB1E56]">{computedWhr}</span>
-          </div>
-          <div className="p-2 rounded-xl bg-white/90 border-[0.5px] border-[#E7DAE0]">
-            <span className="text-xs text-[#9B7B6D] block">距目标</span>
-            <span className="font-mono text-sm font-bold text-[#7E5C4E]">
-              {(measurements.weightKg - targetWeightKg).toFixed(1)} kg
-            </span>
           </div>
         </div>
       </div>
@@ -398,6 +394,37 @@ export const PersonalDataPage: React.FC<PersonalDataPageProps> = ({
           />
         </div>
 
+        <div className="flex items-center justify-between py-2 border-b-[0.5px] border-[#E7DAE0] gap-3">
+          <span className="text-xs font-medium text-[#7E5C4E] shrink-0">性别</span>
+          <div className="inline-flex items-center gap-1.5">
+            {(
+              [
+                { value: 'female', label: '女' },
+                { value: 'male', label: '男' },
+              ] as const
+            ).map((opt) => {
+              const active = gender === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => {
+                    playSfx('tap');
+                    setGender(opt.value);
+                  }}
+                  className={`min-w-[44px] px-3 py-1 rounded-lg border-[0.5px] text-xs cursor-pointer transition-colors duration-[250ms] ease-out ${
+                    active
+                      ? 'bg-[#FADAE7]/85 border-[#E297B4] text-[#8E1B4A] font-bold'
+                      : 'bg-white border-[#DFCFD7] text-[#7E5C4E]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <NumberStepperRow
           label="身高"
           value={measurements.heightCm}
@@ -415,15 +442,6 @@ export const PersonalDataPage: React.FC<PersonalDataPageProps> = ({
           min={30}
           max={150}
           onChange={(v) => updateMeasurement('weightKg', v)}
-        />
-        <NumberStepperRow
-          label="目标体重"
-          value={targetWeightKg}
-          unit="kg"
-          step={0.5}
-          min={30}
-          max={150}
-          onChange={setTargetWeightKg}
         />
         <NumberStepperRow
           label="每周目标"

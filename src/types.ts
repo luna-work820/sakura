@@ -203,6 +203,10 @@ export interface CoachContextProfile {
     heartCondition: boolean;
     chestPain: boolean;
     jointRestriction: boolean;
+    dizziness?: boolean;
+    bloodPressureMeds?: boolean;
+    chronicCondition?: boolean;
+    recentSurgeryOrPregnancy?: boolean;
   };
   extraNote: string;
 }
@@ -243,12 +247,15 @@ export interface BodyweightSkillPoint {
   chestPressKg?: number;
 }
 
+export type BodyGender = 'female' | 'male';
+
 export interface UserProfile {
   name: string;
+  gender?: BodyGender;
   avatarSticker: string;
   targetGoal: string;
   currentWeightKg: number;
-  targetWeightKg: number;
+  targetWeightKg?: number;
   heightCm: number;
   weeklyTargetSessions: number;
   soundEnabled: boolean;

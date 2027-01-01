@@ -1,6 +1,12 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { ExerciseItem, WorkoutLog } from '../../types';
-import { CATEGORY_LABELS, VINTAGE_STICKER_PRESETS } from '../../data/defaultExercises';
+import { BodyGender, ExerciseItem, WorkoutLog } from '../../types';
+import {
+  CATEGORY_LABELS,
+  EQUIPMENT_FILTER_OPTIONS,
+  VINTAGE_STICKER_PRESETS,
+  getEquipmentSearchAliases,
+  matchesEquipmentFilter,
+} from '../../data/defaultExercises';
 import openExercisesData from '../../data/openExercisesBundle.json';
 import { VintageBow } from '../common/VintageRibbonDecoration';
 import { GlassSelect, GlassSelectOption } from '../liquid-glass/glass-select';
@@ -12,6 +18,7 @@ import { Search, Plus, X } from 'lucide-react';
 interface ExerciseLibraryViewProps {
   exercises: ExerciseItem[];
   workoutLogs?: WorkoutLog[];
+  bodyGender?: BodyGender;
   onAddExercise: (exercise: ExerciseItem) => void;
   onUpdateExercise: (exercise: ExerciseItem) => void;
   onDeleteExercise: (id: string) => void;
@@ -40,12 +47,14 @@ const FLAT_GLASS_CONTROL_STYLE: React.CSSProperties = {
 export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
   exercises,
   workoutLogs,
+  bodyGender = 'female',
   onAddExercise,
   onUpdateExercise,
   onDeleteExercise,
   onSelectForPlan,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [selectedEquipment, setSelectedEquipment] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedExercise, setSelectedExercise] = useState<ExerciseItem | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -54,9 +63,12 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
+  const normalizeExerciseName = (name: string) =>
+    name.replace(/[（(][^）)]*[）)]/g, '').replace(/\s+/g, '').toLowerCase();
+
   const localExerciseIds = useMemo(() => new Set(exercises.map((e) => e.id)), [exercises]);
   const localExerciseNames = useMemo(
-    () => new Set(exercises.map((e) => e.name.trim().toLowerCase())),
+    () => new Set(exercises.map((e) => normalizeExerciseName(e.name))),
     [exercises]
   );
 
@@ -70,27 +82,37 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           (selectedCategory === 'GLUTES' || selectedCategory === 'LEGS');
         if (ex.category !== selectedCategory && !legacyMatch) return false;
       }
+      if (!matchesEquipmentFilter(selectedEquipment, ex.equipment, ex.name)) {
+        return false;
+      }
       if (q) {
-        const hay = `${ex.name} ${ex.targetMuscle} ${ex.equipment}`.toLowerCase();
+        const powerHint = ex.goalTags?.includes('POWER') ? '爆发力 爆发 举重' : '';
+        const cardioHint =
+          ex.category === 'CARDIO' || ex.goalTags?.includes('CARDIO') ? '有氧 心肺' : '';
+        const gearHint = getEquipmentSearchAliases(ex.equipment, ex.name);
+        const hay = `${ex.name} ${ex.targetMuscle} ${ex.equipment} ${powerHint} ${cardioHint} ${gearHint}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     };
 
     const filteredLocal = exercises.filter(matchesFilter);
-    const filteredBundled = BUNDLED_OPEN_EXERCISES.filter(
-      (item) =>
-        !localExerciseIds.has(item.id) &&
-        !localExerciseNames.has(item.name.trim().toLowerCase()) &&
-        matchesFilter(item)
-    );
+    const seenBundledNames = new Set(localExerciseNames);
+    const filteredBundled = BUNDLED_OPEN_EXERCISES.filter((item) => {
+      if (localExerciseIds.has(item.id)) return false;
+      const norm = normalizeExerciseName(item.name);
+      if (seenBundledNames.has(norm)) return false;
+      if (!matchesFilter(item)) return false;
+      seenBundledNames.add(norm);
+      return true;
+    });
 
     return [...filteredLocal, ...filteredBundled];
-  }, [exercises, localExerciseIds, localExerciseNames, selectedCategory, searchQuery]);
+  }, [exercises, localExerciseIds, localExerciseNames, selectedCategory, selectedEquipment, searchQuery]);
 
   useEffect(() => {
     setVisibleCount(PAGE_BATCH_SIZE);
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, selectedEquipment, searchQuery]);
 
   useEffect(() => {
     const sentinel = loadMoreRef.current;
@@ -152,18 +174,18 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
         </button>
       </header>
 
-      {/* Frosted Glass Search Input + Category Dropdown */}
-      <div className="flex items-center gap-2">
+      {/* Frosted Glass Search Input + Body Part / Equipment Filters */}
+      <div className="space-y-2">
         <div
           style={FLAT_GLASS_CONTROL_STYLE}
-          className="relative flex-1 min-w-0 flex items-center h-10 rounded-xl border-[0.5px] text-[#7E5C4E]"
+          className="relative w-full flex items-center h-10 rounded-xl border-[0.5px] text-[#7E5C4E]"
         >
           <Search className="ml-3 w-3.5 h-3.5 text-[#AB1E56] pointer-events-none shrink-0" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="搜索动作或肌群"
+            placeholder="搜索动作、肌群或器械"
             className="flex-1 min-w-0 h-full bg-transparent pl-2 pr-2 focus:outline-hidden text-xs text-[#7E5C4E] placeholder:text-[#9B7B6D]"
           />
           {searchQuery && (
@@ -181,19 +203,37 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           )}
         </div>
 
-        <GlassSelect
-          flat={true}
-          label="部位"
-          hideLabel
-          value={selectedCategory}
-          onValueChange={(next) => {
-            if (next) setSelectedCategory(next);
-          }}
-          options={CATEGORY_OPTIONS}
-          className="w-[100px] shrink-0"
-          triggerStyle={FLAT_GLASS_CONTROL_STYLE}
-          triggerClassName="lg-spring-btn flex h-10 w-full cursor-pointer items-center justify-between rounded-xl border-[0.5px] px-3 text-xs font-serif font-bold text-[#7E5C4E] outline-none select-none"
-        />
+        <div className="grid grid-cols-2 gap-2">
+          <GlassSelect
+            flat={true}
+            label="部位"
+            hideLabel
+            value={selectedCategory}
+            onValueChange={(next) => {
+              if (next) setSelectedCategory(next);
+            }}
+            options={CATEGORY_OPTIONS}
+            className="w-full min-w-0"
+            triggerStyle={FLAT_GLASS_CONTROL_STYLE}
+            triggerClassName="lg-spring-btn flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border-[0.5px] px-3 text-xs font-serif font-bold text-[#7E5C4E] outline-none select-none"
+          />
+          <GlassSelect
+            flat={true}
+            label="器械"
+            hideLabel
+            search="搜索器械"
+            empty="无匹配器械"
+            value={selectedEquipment}
+            onValueChange={(next) => {
+              if (next) setSelectedEquipment(next);
+            }}
+            options={EQUIPMENT_FILTER_OPTIONS}
+            className="w-full min-w-0"
+            contentClassName="min-w-[228px]"
+            triggerStyle={FLAT_GLASS_CONTROL_STYLE}
+            triggerClassName="lg-spring-btn flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border-[0.5px] px-3 text-xs font-serif font-bold text-[#7E5C4E] outline-none select-none"
+          />
+        </div>
       </div>
 
       {/* Frosted Glass Exercise Cards */}
@@ -224,7 +264,11 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                     alt={exercise.name}
                     loading={idx < 8 ? 'eager' : 'lazy'}
                     decoding="async"
-                    className="w-full h-full object-contain bg-white"
+                    className={`w-full h-full ${
+                      exercise.coverImage.includes('hasaneyldrm/exercises-dataset')
+                        ? 'object-cover object-center bg-[#F4F4F4]'
+                        : 'object-contain bg-white'
+                    }`}
                     referrerPolicy="no-referrer"
                     onError={() =>
                       setFailedImageIds((prev) => ({ ...prev, [exercise.id]: true }))
@@ -286,6 +330,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
               onClick={() => {
                 playSfx('filter');
                 setSelectedCategory('ALL');
+                setSelectedEquipment('ALL');
                 setSearchQuery('');
               }}
               className="lg-spring-btn mt-3 h-9 rounded-xl border-[0.5px] px-4 text-xs font-serif font-bold text-[#AB1E56] cursor-pointer"
@@ -300,6 +345,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
       <ExerciseDetailModal
         exercise={selectedExercise}
         workoutLogs={workoutLogs}
+        bodyGender={bodyGender}
         onClose={() => setSelectedExercise(null)}
         onAddToPlan={onSelectForPlan}
         onEdit={handleEditClick}

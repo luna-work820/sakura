@@ -245,6 +245,7 @@ export default function App() {
             dayId={selectedPlanDayId}
             exercises={appState.exercises}
             workoutLogs={appState.workoutLogs}
+            bodyGender={appState.userProfile.gender === 'male' ? 'male' : 'female'}
             onUpdatePlan={handleUpdatePlan}
             onAddExercise={handleAddExercise}
             onUpdateExercise={handleUpdateExercise}
@@ -350,6 +351,7 @@ export default function App() {
                 <ExerciseLibraryView
                   exercises={appState.exercises}
                   workoutLogs={appState.workoutLogs}
+                  bodyGender={appState.userProfile.gender === 'male' ? 'male' : 'female'}
                   onAddExercise={handleAddExercise}
                   onUpdateExercise={handleUpdateExercise}
                   onDeleteExercise={handleDeleteExercise}

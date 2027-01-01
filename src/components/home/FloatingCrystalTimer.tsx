@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { playSfx } from '../../utils/soundFx';
 import { triggerHaptic } from '../../utils/storage';
@@ -122,11 +122,43 @@ export const FloatingCrystalTimer: React.FC<FloatingCrystalTimerProps> = ({
   const [rightTick, setRightTick] = useState(0);
   const [bottomTick, setBottomTick] = useState(0);
   const closeTimerRef = useRef<number | null>(null);
+  const anchorRef = useRef<HTMLSpanElement | null>(null);
+  const miniClockRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     preloadCrystalTimerAssets();
     return () => {
       if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const updatePosition = () => {
+      const btn = miniClockRef.current;
+      const anchor = anchorRef.current;
+      if (!btn || !anchor) return;
+      const anchorTop = anchor.getBoundingClientRect().top;
+      const headerMinTop = 64;
+      const nextTop = Math.max(headerMinTop, Math.round(anchorTop - 144));
+      btn.style.transform = `translate3d(0, ${nextTop}px, 0)`;
+    };
+
+    updatePosition();
+    let rafId = 0;
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        updatePosition();
+      });
+    };
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
     };
   }, []);
 
@@ -212,73 +244,89 @@ export const FloatingCrystalTimer: React.FC<FloatingCrystalTimerProps> = ({
 
   return (
     <>
-      {/* Scroll-following right-side mini winged crystal clock */}
-      <button
-        type="button"
-        onClick={handleOpen}
-        aria-label={isActive ? `休息倒计时 ${displaySeconds} 秒` : '打开休息计时器'}
-        style={{
-          aspectRatio: CLOCK_ASPECT,
-          transform: 'translateZ(0)',
-        }}
-        className={`crystal-pendant-fade lg-spring-btn absolute right-2 -top-36 z-20 w-[80px] cursor-pointer outline-none select-none bg-transparent ${
-          isExpanded ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        <div
-          className="absolute rounded-full flex items-center justify-center pointer-events-none z-0"
-          style={{ ...DIAL_POS, ...miniDialGlassStyle }}
-        >
-          <span
-            style={{
-              ...ART_FONT,
-              color: isUrgent ? '#B8255A' : isActive ? '#34587A' : '#647E96',
-              fontSize: digitCount >= 3 ? '12px' : '13px',
-              textShadow: '0 1px 2px rgba(255, 255, 255, 0.85)',
-            }}
-            className="font-bold italic leading-none tracking-tight"
-          >
-            {displayText}
-          </span>
-        </div>
+      {/* Invisible layout anchor inside <main> to track scroll offset cleanly */}
+      <span ref={anchorRef} aria-hidden="true" className="block h-0 w-0 pointer-events-none" />
 
-        <img
-          src={BODY_SRC}
-          alt=""
-          decoding="sync"
-          draggable={false}
-          style={{
-            filter: isUrgent
-              ? 'drop-shadow(0 5px 12px rgba(213, 105, 137, 0.42))'
-              : 'drop-shadow(0 5px 10px rgba(48, 86, 128, 0.24))',
-          }}
-          className="absolute inset-0 w-full h-full object-contain pointer-events-none z-10"
-        />
-        <img
-          src={GEM_LEFT_SRC}
-          alt=""
-          decoding="sync"
-          draggable={false}
-          style={GEM_LEFT_POS}
-          className="absolute object-contain pointer-events-none z-10"
-        />
-        <img
-          src={GEM_RIGHT_SRC}
-          alt=""
-          decoding="sync"
-          draggable={false}
-          style={GEM_RIGHT_POS}
-          className="absolute object-contain pointer-events-none z-10"
-        />
-        <img
-          src={GEM_BOTTOM_SRC}
-          alt=""
-          decoding="sync"
-          draggable={false}
-          style={GEM_BOTTOM_POS}
-          className="absolute object-contain pointer-events-none z-10"
-        />
-      </button>
+      {/* Scroll-following right-side mini winged crystal clock (fixed via portal to bypass overflow-x-hidden) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={miniClockRef}
+            style={{
+              top: 0,
+              right: 'max(8px, calc(50vw - 224px + 8px))',
+              transform: 'translate3d(0, 64px, 0)',
+            }}
+            className={`fixed z-[25] w-[80px] will-change-transform ${
+              isExpanded ? 'pointer-events-none' : 'pointer-events-auto'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={handleOpen}
+              aria-label={isActive ? `休息倒计时 ${displaySeconds} 秒` : '打开休息计时器'}
+              style={{ aspectRatio: CLOCK_ASPECT }}
+              className={`crystal-pendant-fade lg-spring-btn relative block w-full cursor-pointer outline-none select-none bg-transparent ${
+                isExpanded ? 'opacity-0 pointer-events-none' : 'opacity-100'
+              }`}
+            >
+            <div
+              className="absolute rounded-full flex items-center justify-center pointer-events-none z-0"
+              style={{ ...DIAL_POS, ...miniDialGlassStyle }}
+            >
+              <span
+                style={{
+                  ...ART_FONT,
+                  color: isUrgent ? '#B8255A' : isActive ? '#34587A' : '#647E96',
+                  fontSize: digitCount >= 3 ? '12px' : '13px',
+                  textShadow: '0 1px 2px rgba(255, 255, 255, 0.85)',
+                }}
+                className="font-bold italic leading-none tracking-tight"
+              >
+                {displayText}
+              </span>
+            </div>
+
+            <img
+              src={BODY_SRC}
+              alt=""
+              decoding="async"
+              draggable={false}
+              style={{
+                filter: isUrgent
+                  ? 'drop-shadow(0 5px 12px rgba(213, 105, 137, 0.42))'
+                  : 'drop-shadow(0 5px 10px rgba(48, 86, 128, 0.24))',
+              }}
+              className="absolute inset-0 w-full h-full object-contain pointer-events-none z-10"
+            />
+            <img
+              src={GEM_LEFT_SRC}
+              alt=""
+              decoding="async"
+              draggable={false}
+              style={GEM_LEFT_POS}
+              className="absolute object-contain pointer-events-none z-10"
+            />
+            <img
+              src={GEM_RIGHT_SRC}
+              alt=""
+              decoding="async"
+              draggable={false}
+              style={GEM_RIGHT_POS}
+              className="absolute object-contain pointer-events-none z-10"
+            />
+            <img
+              src={GEM_BOTTOM_SRC}
+              alt=""
+              decoding="async"
+              draggable={false}
+              style={GEM_BOTTOM_POS}
+              className="absolute object-contain pointer-events-none z-10"
+            />
+            </button>
+          </div>,
+          document.body
+        )}
 
       {/* Expanded transparent winged crystal timer overlay — tapping ANY blank area closes it */}
       {isExpanded &&

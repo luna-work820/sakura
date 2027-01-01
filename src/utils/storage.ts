@@ -1,187 +1,142 @@
 import { AppDatabaseState, UserProfile } from '../types';
 import { DEFAULT_EXERCISES } from '../data/defaultExercises';
 import { DEFAULT_WORKOUT_PLANS } from '../data/defaultPlans';
-import { INITIAL_WORKOUT_LOGS } from '../data/initialWorkoutLogs';
 import { DAY_COLOR_PALETTE, findPresetSchemeByImageUrl } from '../data/dayColors';
 
-export const STORAGE_KEY = 'poupee_fitness_db_v4';
+export const STORAGE_KEY = 'poupee_fitness_db_v5';
+const LEGACY_STORAGE_KEYS = ['poupee_fitness_db_v4'];
 
 export const INITIAL_USER_PROFILE: UserProfile = {
   name: 'Yue',
+  gender: 'female',
   avatarSticker: '🎀',
-  targetGoal: '力量 → 爆发力 → 身体控制 → 泰拳 / 柔术',
-  currentWeightKg: 57.0,
-  targetWeightKg: 55.0,
-  heightCm: 168.0,
+  targetGoal: '',
+  currentWeightKg: 0,
+  targetWeightKg: 0,
+  heightCm: 0,
   weeklyTargetSessions: 5,
   soundEnabled: true,
   hapticEnabled: true,
   iCloudSyncEnabled: true,
-  lastBackupDate: '2026-11-08',
+  lastBackupDate: '',
   bodyMeasurements: {
-    heightCm: 168.0,
-    weightKg: 57.0,
-    bmi: 20.2,
-    headCm: 58.5,
-    neckCm: 32.5,
-    shoulderWidthCm: 39.5,
-    wristCm: 15.0,
-    armLengthCm: 65.0,
-    chest: 'A 罩杯以下',
-    waistCm: 69.5,
-    waistHistoryMinCm: '66–68',
-    hipCm: 92.0,
-    whr: 0.77,
-    crotchHeightCm: 77.0,
-    sittingHeightCm: 84.0,
-    thighTopCm: 53.0,
-    thighMidCm: 48.5,
-    calfMaxCm: 31.5,
-    ankleCm: 20.0,
+    heightCm: 0,
+    weightKg: 0,
+    bmi: 0,
+    headCm: 0,
+    neckCm: 0,
+    shoulderWidthCm: 0,
+    wristCm: 0,
+    armLengthCm: 0,
+    chest: '',
+    waistCm: 0,
+    waistHistoryMinCm: '',
+    hipCm: 0,
+    whr: 0,
+    crotchHeightCm: 0,
+    sittingHeightCm: 0,
+    thighTopCm: 0,
+    thighMidCm: 0,
+    calfMaxCm: 0,
+    ankleCm: 0,
   },
-  previousMeasurements: {
-    weightKg: 57.5,
-    waistCm: 68.5,
-    hipCm: 91.5,
-    thighTopCm: 53.5,
-    calfMaxCm: 31.8,
-  },
-  strengthBenchmarks: [
-    { exercise: '悍马机胸推', record: '+15kg×5–6 / +20kg×1', status: '加片重量' },
-    { exercise: '史密斯卧推', record: '+10kg × 2', status: '加片重量' },
-    { exercise: '双杠臂屈伸', record: '自重 × 1', status: '15kg辅助×8' },
-    { exercise: '对握引体向上', record: '自重稳定×1 (新鲜×2)', status: '宽距15kg辅助×2–3' },
-    { exercise: '硬拉', record: '+60kg × 3', status: '加片重量' },
-    { exercise: '高翻', record: '30kg 总重 × 1', status: '空杠20kg×10' },
-    { exercise: '臀冲机', record: '40kg/侧 × 10', status: '总挂片80kg' },
-    { exercise: '绳索 Pallof 推', record: '20kg × 8', status: '抗旋转核心' },
-    { exercise: '站姿单臂向前推', record: '25kg × 5', status: '动力链' },
-    { exercise: '坐姿腿弯举', record: '55kg × 8', status: '后链基线' },
-  ],
+  previousMeasurements: {},
+  strengthBenchmarks: [],
   strengthProgress: [
     {
       exercise: '深蹲',
-      date1: '2026-08-16',
-      val1: '20 kg',
-      date2: '2026-11-08',
-      val2: '30 kg',
-      growth: '+50%',
-      previousKg: 20,
-      currentKg: 30,
-      targetKg: 60,
-      history: [
-        { date: '2026-08-16', kg: 20 },
-        { date: '2026-09-22', kg: 25 },
-        { date: '2026-10-12', kg: 27.5 },
-        { date: '2026-11-08', kg: 30 },
-      ],
+      unit: 'kg',
+      date1: '',
+      val1: '0 kg',
+      date2: '',
+      val2: '0 kg',
+      growth: '0%',
+      previousKg: 0,
+      currentKg: 0,
+      targetKg: 0,
+      history: [],
     },
     {
       exercise: '卧推',
-      date1: '2026-08-16',
-      val1: '20 kg',
-      date2: '2026-11-08',
-      val2: '30 kg',
-      growth: '+50%',
-      previousKg: 20,
-      currentKg: 30,
-      targetKg: 40,
-      history: [
-        { date: '2026-08-16', kg: 20 },
-        { date: '2026-09-22', kg: 25 },
-        { date: '2026-10-04', kg: 27.5 },
-        { date: '2026-11-08', kg: 30 },
-      ],
+      unit: 'kg',
+      date1: '',
+      val1: '0 kg',
+      date2: '',
+      val2: '0 kg',
+      growth: '0%',
+      previousKg: 0,
+      currentKg: 0,
+      targetKg: 0,
+      history: [],
     },
     {
       exercise: '硬拉',
-      date1: '2026-08-16',
-      val1: '45 kg',
-      date2: '2026-11-08',
-      val2: '60 kg',
-      growth: '+33.3%',
-      previousKg: 45,
-      currentKg: 60,
-      targetKg: 70,
-      history: [
-        { date: '2026-08-16', kg: 45 },
-        { date: '2026-09-22', kg: 50 },
-        { date: '2026-10-12', kg: 55 },
-        { date: '2026-11-08', kg: 60 },
-      ],
+      unit: 'kg',
+      date1: '',
+      val1: '0 kg',
+      date2: '',
+      val2: '0 kg',
+      growth: '0%',
+      previousKg: 0,
+      currentKg: 0,
+      targetKg: 0,
+      history: [],
     },
     {
       exercise: '高翻',
-      date1: '2026-08-16',
-      val1: '20 kg',
-      date2: '2026-11-08',
-      val2: '30 kg',
-      growth: '+50%',
-      previousKg: 20,
-      currentKg: 30,
-      targetKg: 45,
-      history: [
-        { date: '2026-08-16', kg: 20 },
-        { date: '2026-09-30', kg: 25 },
-        { date: '2026-11-08', kg: 30 },
-      ],
+      unit: 'kg',
+      date1: '',
+      val1: '0 kg',
+      date2: '',
+      val2: '0 kg',
+      growth: '0%',
+      previousKg: 0,
+      currentKg: 0,
+      targetKg: 0,
+      history: [],
     },
     {
       exercise: '地雷管',
-      date1: '2026-08-16',
-      val1: '5 kg',
-      date2: '2026-11-08',
-      val2: '10 kg',
-      growth: '+100%',
-      previousKg: 5,
-      currentKg: 10,
-      targetKg: 20,
-      history: [
-        { date: '2026-08-16', kg: 5 },
-        { date: '2026-09-30', kg: 7.5 },
-        { date: '2026-11-08', kg: 10 },
-      ],
+      unit: 'kg',
+      date1: '',
+      val1: '0 kg',
+      date2: '',
+      val2: '0 kg',
+      growth: '0%',
+      previousKg: 0,
+      currentKg: 0,
+      targetKg: 0,
+      history: [],
     },
   ],
-  bodyweightSkillHistory: [
-    { date: '2026-08-16', pullSelfKg: 12, dipSelfKg: 17, chestPressKg: 10 },
-    { date: '2026-09-07', pullSelfKg: 22, dipSelfKg: 27, chestPressKg: 12.5 },
-    { date: '2026-09-30', pullSelfKg: 32, dipSelfKg: 42, chestPressKg: 12.5 },
-    { date: '2026-10-04', pullSelfKg: 38, dipSelfKg: 42, chestPressKg: 13.5 },
-    { date: '2026-10-12', pullSelfKg: 57, dipSelfKg: 48, chestPressKg: 15 },
-    { date: '2026-11-08', pullSelfKg: 57, dipSelfKg: 57, chestPressKg: 20 },
-  ],
-  injuriesAndNotes: [
-    '左腰既往有伤（恢复中）：硬拉、高翻、臀冲、地雷杆大重量时监控疼痛反应',
-    '单脚站立与动态平衡待加强，优先从稳定地面与低负重开始',
-    '腿部不以深蹲为主（膝盖感受不佳），优先臀冲、腿弯举、后链与侧向动作',
-    '胸椎灵活性与悬垂直腿上举前6次标准质量优先',
-  ],
-  sportsPreferences: [
-    '高强度 / 动态 / 爆发训练 > 机械重复',
-    '神经募集与力量表达偏好，喜欢重量突破',
-    '长期目标：力量 → 爆发力 → 泰拳 / 柔术',
-    '通常晚饭前训练，训练后状态积极',
-    '饮食以土豆、面食为主，蛋白质摄入长期偏低',
-  ],
+  bodyweightSkillHistory: [],
+  injuriesAndNotes: [],
+  sportsPreferences: [],
 };
 
 export const INITIAL_DB_STATE: AppDatabaseState = {
-  version: 4,
+  version: 5,
   userProfile: INITIAL_USER_PROFILE,
   exercises: DEFAULT_EXERCISES,
   plans: DEFAULT_WORKOUT_PLANS,
   activePlanId: 'plan_split_3plus1_power',
-  workoutLogs: INITIAL_WORKOUT_LOGS,
-  lastSyncedAt: '2026-11-08T10:19:00.000Z',
+  workoutLogs: [],
+  lastSyncedAt: '',
 };
 
 export function loadAppState(): AppDatabaseState {
   try {
+    LEGACY_STORAGE_KEYS.forEach((oldKey) => {
+      try {
+        localStorage.removeItem(oldKey);
+      } catch {
+        // Ignore storage cleanup errors
+      }
+    });
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_DB_STATE;
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || !parsed.version || parsed.version < 4) {
+    if (!parsed || typeof parsed !== 'object' || !parsed.version || parsed.version < 5) {
       return INITIAL_DB_STATE;
     }
     if (Array.isArray(parsed.exercises)) {
@@ -199,29 +154,143 @@ export function loadAppState(): AppDatabaseState {
             };
           }
           if (!def) return nextEx;
-          const needsGif = !nextEx.coverImage || (!nextEx.coverImage.startsWith('http') && !nextEx.coverImage.startsWith('data:'));
-          const needsVideo = !nextEx.videoUrl && def.videoUrl;
+          const isValidImage =
+            typeof nextEx.coverImage === 'string' &&
+            (nextEx.coverImage.startsWith('http') ||
+              nextEx.coverImage.startsWith('data:') ||
+              nextEx.coverImage.startsWith('/assets/'));
+          const defUsesMoveKit =
+            typeof def.coverImage === 'string' &&
+            def.coverImage.includes('hasaneyldrm/exercises-dataset');
+          const needsMoveKitUpgrade =
+            defUsesMoveKit &&
+            (nextEx.coverImage !== def.coverImage || nextEx.videoUrl !== def.videoUrl);
+          const needsGif = (Boolean(def.coverImage) && !isValidImage) || needsMoveKitUpgrade;
+          const clearPlaceholder =
+            !def.coverImage && nextEx.coverImage === '✨' && Boolean(def.videoUrl);
+          const needsVideo = (!nextEx.videoUrl && Boolean(def.videoUrl)) || needsMoveKitUpgrade;
+          const hasLegacyNocookie =
+            Array.isArray(nextEx.referenceVideos) &&
+            nextEx.referenceVideos.some((v: any) =>
+              typeof v?.embedUrl === 'string' && v.embedUrl.includes('youtube-nocookie.com')
+            );
+          const needsRefVideos =
+            ((!Array.isArray(nextEx.referenceVideos) || nextEx.referenceVideos.length === 0) &&
+              Array.isArray(def.referenceVideos) &&
+              def.referenceVideos.length > 0) ||
+            hasLegacyNocookie;
+          const needsNotes = !nextEx.notes && Boolean(def.notes);
           const needsMindCues = (!nextEx.mindMuscleCues || nextEx.mindMuscleCues.length === 0) && def.mindMuscleCues;
-          if (needsGif || needsVideo || needsMindCues) {
+          const needsGoalTags = (!nextEx.goalTags || nextEx.goalTags.length === 0) && def.goalTags;
+          const needsExactReps =
+            typeof nextEx.defaultReps === 'string' &&
+            (/\d+\s*[-–~]\s*\d+/.test(nextEx.defaultReps) || /\([^)]*\)/.test(nextEx.defaultReps));
+          if (needsGif || clearPlaceholder || needsVideo || needsRefVideos || needsNotes || needsMindCues || needsGoalTags || needsExactReps) {
             return {
               ...nextEx,
               name: def.name,
               englishName: undefined,
-              coverImage: needsGif ? def.coverImage : nextEx.coverImage,
-              videoUrl: nextEx.videoUrl || def.videoUrl,
+              coverImage: clearPlaceholder ? undefined : needsGif ? def.coverImage : nextEx.coverImage,
+              videoUrl: needsMoveKitUpgrade ? def.videoUrl : nextEx.videoUrl || def.videoUrl,
+              referenceVideos: needsRefVideos
+                ? def.referenceVideos ||
+                  nextEx.referenceVideos?.map((v: any) => ({
+                    ...v,
+                    embedUrl:
+                      typeof v?.embedUrl === 'string'
+                        ? v.embedUrl.replace('youtube-nocookie.com', 'www.youtube.com')
+                        : v?.embedUrl,
+                  }))
+                : nextEx.referenceVideos,
+              notes: nextEx.notes || def.notes,
               cues: needsMindCues ? def.cues : nextEx.cues,
               mindMuscleCues: needsMindCues ? def.mindMuscleCues : nextEx.mindMuscleCues,
+              goalTags: nextEx.goalTags?.length ? nextEx.goalTags : def.goalTags,
+              defaultReps: needsExactReps ? def.defaultReps : nextEx.defaultReps,
             };
           }
           return nextEx;
         });
-      // Ensure Big 5 default exercises exist in returning users' library
-      for (const id of ['ex_barbell_squat', 'ex_barbell_deadlift', 'ex_barbell_bench_press']) {
+      // Non-destructively ensure Big 5 and Olympic/explosive default exercises exist
+      const ensuredDefaultIds = [
+        'ex_barbell_squat',
+        'ex_barbell_deadlift',
+        'ex_barbell_bench_press',
+        'ex_barbell_power_clean',
+        'ex_barbell_hang_clean',
+        'ex_barbell_power_snatch',
+        'ex_barbell_hang_snatch',
+        'ex_barbell_clean_jerk',
+        'ex_dumbbell_snatch',
+        'ex_kettlebell_hang_clean',
+        'ex_kettlebell_swing',
+        'ex_box_jump',
+        'ex_med_ball_slam',
+        'ex_jump_squat',
+        'ex_incline_treadmill_walk',
+        'ex_treadmill_run',
+        'ex_elliptical',
+        'ex_arc_trainer',
+        'ex_stair_climber',
+        'ex_indoor_cycling_spin',
+        'ex_assault_bike',
+        'ex_rowing_machine_cardio',
+        'ex_ski_erg',
+        'ex_jump_rope',
+        'ex_battle_ropes',
+        'ex_mountain_climber',
+        'ex_high_knees',
+        'ex_freestyle_swim',
+        'ex_hammer_high_row',
+        'ex_hammer_iso_row',
+        'ex_machine_chest_press',
+        'ex_incline_machine_chest_press',
+        'ex_sumo_deadlift',
+        'ex_pendlay_row',
+        'ex_box_squat',
+        'ex_sled_push',
+        'ex_sled_pull',
+        'ex_bird_dog',
+        'ex_russian_twist',
+        'ex_cossack_squat',
+        'ex_burpee',
+        'ex_breaststroke_swim',
+      ];
+      for (const id of ensuredDefaultIds) {
         const def = defaultMap.get(id);
         if (def && !existingIds.has(id)) {
-          parsed.exercises.unshift(def);
+          parsed.exercises.push(def);
+          existingIds.add(id);
         }
       }
+      // Remove legacy duplicate 高位下拉 bundled entries if unreferenced by any plan
+      const referencedPlanExIds = new Set<string>();
+      if (Array.isArray(parsed.plans)) {
+        parsed.plans.forEach((p: any) => {
+          p?.days?.forEach((d: any) => {
+            d?.exercises?.forEach((pe: any) => {
+              if (pe?.exerciseId) referencedPlanExIds.add(pe.exerciseId);
+            });
+          });
+        });
+      }
+      const normalizedCustomCheck = new Set<string>();
+      parsed.exercises = parsed.exercises.filter((ex: any) => {
+        if (!ex || !ex.id) return false;
+        if (ex.id === 'gif_0MlxeMn' || ex.id === 'vid_lat-pull-down') {
+          if (existingIds.has('ex_lat_pulldown_wide') && !referencedPlanExIds.has(ex.id)) {
+            return false;
+          }
+        }
+        const normKey = String(ex.name || '')
+          .replace(/[（(][^）)]*[）)]/g, '')
+          .replace(/\s+/g, '')
+          .toLowerCase();
+        if (ex.isCustom || referencedPlanExIds.has(ex.id)) return true;
+        if (normKey && normalizedCustomCheck.has(normKey)) return false;
+        if (normKey) normalizedCustomCheck.add(normKey);
+        return true;
+      });
     } else {
       parsed.exercises = INITIAL_DB_STATE.exercises;
     }
@@ -257,25 +326,21 @@ export function loadAppState(): AppDatabaseState {
       sp.length === 5 &&
       sp.every((item: any) => item && typeof item.currentKg === 'number' && typeof item.targetKg === 'number');
     if (hasUnifiedDims) {
-      mergedProfile.strengthProgress = sp.map((item: any, idx: number) => {
-        const def = INITIAL_USER_PROFILE.strengthProgress[idx];
-        if (Array.isArray(item.history) && item.history.length > 0) return item;
-        return {
-          ...item,
-          history: def?.history || [{ date: item.date2 || '2026-11-08', kg: item.currentKg }],
-        };
-      });
+      mergedProfile.strengthProgress = sp.map((item: any) => ({
+        ...item,
+        history: Array.isArray(item.history) ? item.history : [],
+      }));
     }
     parsed.userProfile = mergedProfile;
     if (Array.isArray(parsed.plans) && parsed.plans.length > 0) {
       const legacyRepsMap: Record<string, string> = {
-        '对握自重×1–2; 宽距15kg辅助×2–3': '1-2次',
-        '10kg×12, 12.5kg×8, 15kg×8×2': '8-12次',
+        '对握自重×1–2; 宽距15kg辅助×2–3': '2次',
+        '10kg×12, 12.5kg×8, 15kg×8×2': '10次',
         '30kg×8, 35kg×8×3': '8次',
-        '25kg×8, 25kg×6×3': '6-8次',
-        '10次, 12次': '10-12次',
-        '+15kg×5–6, +20kg×1': '5-6次',
-        '7.5kg×8×2, 7.5kg×6': '6-8次',
+        '25kg×8, 25kg×6×3': '8次',
+        '10次, 12次': '10次',
+        '+15kg×5–6, +20kg×1': '6次',
+        '7.5kg×8×2, 7.5kg×6': '8次',
         '25kg×6×3': '6次',
         '自重×1; 15kg辅助×8': '8次',
         '4kg×8': '8次',
@@ -283,9 +348,24 @@ export function loadAppState(): AppDatabaseState {
         '35kg/侧×10, 40kg/侧×10': '10次',
         '25kg×8×3': '8次',
         '10kg × 12次 × 3组': '12次',
-        '12次, 10次, 10次': '10-12次',
+        '12次, 10次, 10次': '10次',
         '20kg×8': '8次',
         '25kg×5': '5次',
+        '1-2次': '2次',
+        '2-3次': '3次',
+        '5-6次': '6次',
+        '6-8次': '8次',
+        '8-10次': '8次',
+        '8-12次': '10次',
+        '10-12次': '10次',
+      };
+      const normalizeSingleRep = (raw?: string): string | undefined => {
+        if (typeof raw !== 'string') return undefined;
+        const trimmed = raw.trim();
+        if (legacyRepsMap[trimmed]) return legacyRepsMap[trimmed];
+        const m = trimmed.match(/^(\d+)\s*[-–~]\s*(\d+)\s*(次|秒)$/);
+        if (m) return `${m[2]}${m[3]}`;
+        return undefined;
       };
       const defaultWeightBasisMap: Record<string, 'TOTAL' | 'PLATE' | 'PER_SIDE' | 'ASSISTED'> = {
         ex_assisted_pullup: 'ASSISTED',
@@ -302,7 +382,7 @@ export function loadAppState(): AppDatabaseState {
           ? plan.days.map((day: any, idx: number) => {
               const cleanedExercises = Array.isArray(day.exercises)
                 ? day.exercises.map((ex: any) => {
-                    const mapped = typeof ex?.reps === 'string' ? legacyRepsMap[ex.reps.trim()] : undefined;
+                    const mapped = normalizeSingleRep(ex?.reps);
                     const inferredBasis = !ex?.weightBasis ? defaultWeightBasisMap[ex?.exerciseId] : undefined;
                     if (mapped || inferredBasis) {
                       return {

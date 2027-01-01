@@ -85,6 +85,7 @@ function buildOverviewMarkdown(
     '',
     '| 指标 | 数值 |',
     '| --- | --- |',
+    `| 性别 | ${userProfile.gender === 'male' ? '男' : '女'} |`,
     `| 身高 | ${m.heightCm} cm |`,
     `| 当前体重 | ${m.weightKg} kg |`,
     `| BMI | ${bmi} |`,
@@ -149,7 +150,11 @@ function buildOverviewMarkdown(
       }`,
       `- PAR-Q 提示: 心血管=${ctx.parqFlags.heartCondition ? '是' : '否'}, 胸痛=${
         ctx.parqFlags.chestPain ? '是' : '否'
-      }, 骨关节医嘱=${ctx.parqFlags.jointRestriction ? '是' : '否'}`
+      }, 头晕晕厥=${ctx.parqFlags.dizziness ? '是' : '否'}, 骨关节医嘱=${
+        ctx.parqFlags.jointRestriction ? '是' : '否'
+      }, 血压/心脏用药=${ctx.parqFlags.bloodPressureMeds ? '是' : '否'}, 慢病=${
+        ctx.parqFlags.chronicCondition ? '是' : '否'
+      }, 术后或特殊恢复=${ctx.parqFlags.recentSurgeryOrPregnancy ? '是' : '否'}`
     );
     if (ctx.extraNote.trim()) {
       lines.push(`- 补充: ${ctx.extraNote.trim()}`);
@@ -160,7 +165,7 @@ function buildOverviewMarkdown(
       userProfile.injuriesAndNotes.forEach((n) => lines.push(`- ${n}`));
     }
     if (userProfile.sportsPreferences.length > 0) {
-      lines.push('', '## 训练偏好', '');
+      lines.push('', '## 数据与偏好', '');
       userProfile.sportsPreferences.forEach((p) => lines.push(`- ${p}`));
     }
   }
@@ -264,7 +269,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
   return (
     <div className="space-y-4 pb-10 lg-bounce-enter text-[#7E5C4E]">
-      {/* 1. 身体轮廓与个人档案（点击编辑身体维度与训练偏好） */}
+      {/* 1. 身体轮廓与个人档案（点击编辑身体维度与数据偏好） */}
       <BodyContourCard
         userProfile={userProfile}
         onOpenDetailPage={() => {

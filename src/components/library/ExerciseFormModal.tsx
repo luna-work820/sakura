@@ -55,14 +55,15 @@ export const ExerciseFormModal: React.FC<ExerciseFormModalProps> = ({
       setTargetMuscle(initialExercise.targetMuscle);
       setEquipment(initialExercise.equipment);
       setCoverImage(initialExercise.coverImage || '🎀');
-      if (
-        initialExercise.coverImage?.startsWith('http') ||
-        initialExercise.coverImage?.startsWith('data:')
-      ) {
+      if (initialExercise.coverImage?.startsWith('data:')) {
+        setImageType('upload');
+        setCustomImageUrl('');
+      } else if (initialExercise.coverImage?.startsWith('http')) {
         setImageType('url');
         setCustomImageUrl(initialExercise.coverImage);
       } else {
         setImageType('sticker');
+        setCustomImageUrl('');
       }
       setVideoUrl(initialExercise.videoUrl || '');
       setReferenceVideos(initialExercise.referenceVideos || []);
@@ -146,7 +147,11 @@ export const ExerciseFormModal: React.FC<ExerciseFormModalProps> = ({
     if (!name.trim()) return;
 
     const finalImage =
-      imageType === 'sticker' ? coverImage : customImageUrl || coverImage || '🎀';
+      imageType === 'upload'
+        ? coverImage || '🎀'
+        : imageType === 'url'
+        ? customImageUrl.trim() || '🎀'
+        : coverImage || '🎀';
 
     const newExercise: ExerciseItem = {
       id: initialExercise?.id || `ex_custom_${Date.now()}`,
@@ -181,7 +186,7 @@ export const ExerciseFormModal: React.FC<ExerciseFormModalProps> = ({
       title={initialExercise ? '编辑动作' : '新建动作'}
       asForm
       onSubmit={handleSave}
-      zIndexClass="z-[85]"
+      zIndexClass="z-[95]"
       maxWidthClass="max-w-md"
       maxHeightClass="max-h-[86dvh]"
       bodyClassName="px-4 py-3.5 space-y-3.5 text-xs"

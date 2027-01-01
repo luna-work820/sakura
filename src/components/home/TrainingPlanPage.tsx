@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
+  BodyGender,
   ExerciseItem,
   LoggedExercise,
   LoggedSet,
@@ -140,6 +141,7 @@ interface TrainingPlanPageProps {
   dayId: string;
   exercises: ExerciseItem[];
   workoutLogs?: WorkoutLog[];
+  bodyGender?: BodyGender;
   onUpdatePlan: (plan: WorkoutPlan) => void;
   onAddExercise: (exercise: ExerciseItem) => void;
   onUpdateExercise: (exercise: ExerciseItem) => void;
@@ -154,6 +156,7 @@ export const TrainingPlanPage: React.FC<TrainingPlanPageProps> = ({
   dayId,
   exercises,
   workoutLogs,
+  bodyGender = 'female',
   onUpdatePlan,
   onAddExercise,
   onUpdateExercise,
@@ -191,6 +194,10 @@ export const TrainingPlanPage: React.FC<TrainingPlanPageProps> = ({
     Record<string, DiffusedPalette>
   >({});
   const [openWeightBasisIdx, setOpenWeightBasisIdx] = useState<number | null>(null);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [isEditingSubtitle, setIsEditingSubtitle] = useState(false);
+  const [subtitleDraft, setSubtitleDraft] = useState('');
 
   // Finish check-in modal & danmaku state
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
@@ -284,6 +291,8 @@ export const TrainingPlanPage: React.FC<TrainingPlanPageProps> = ({
     setRestRemaining(null);
     setActiveRestTarget(null);
     setSessionSets({});
+    setIsEditingTitle(false);
+    setIsEditingSubtitle(false);
     lastCompletedAtRef.current = null;
   }, [dayId]);
 
@@ -742,6 +751,42 @@ export const TrainingPlanPage: React.FC<TrainingPlanPageProps> = ({
     triggerHaptic('light');
   };
 
+  const handleSaveDayTitle = () => {
+    const trimmed = titleDraft.trim();
+    setIsEditingTitle(false);
+    if (!trimmed) return;
+    const prefixMatch = currentDay.dayName.match(/^(.*?[—\-]\s*)/);
+    const nextDayName = prefixMatch ? `${prefixMatch[1]}${trimmed}` : trimmed;
+    if (nextDayName === currentDay.dayName) return;
+    const updatedDays = planDays.map((day) =>
+      day.id === currentDay.id ? { ...day, dayName: nextDayName } : day
+    );
+    onUpdatePlan({
+      ...activePlan,
+      days: updatedDays,
+      updatedAt: new Date().toISOString(),
+    });
+    playSfx('tap');
+    triggerHaptic('light');
+  };
+
+  const handleSaveDaySubtitle = () => {
+    const trimmed = subtitleDraft.trim();
+    setIsEditingSubtitle(false);
+    const nextSubtitle = trimmed || undefined;
+    if (nextSubtitle === currentDay.subtitle) return;
+    const updatedDays = planDays.map((day) =>
+      day.id === currentDay.id ? { ...day, subtitle: nextSubtitle } : day
+    );
+    onUpdatePlan({
+      ...activePlan,
+      days: updatedDays,
+      updatedAt: new Date().toISOString(),
+    });
+    playSfx('tap');
+    triggerHaptic('light');
+  };
+
   const handleUpdatePlanExerciseField = (
     exIdx: number,
     patch: Partial<PlanDay['exercises'][number]>
@@ -1043,13 +1088,53 @@ export const TrainingPlanPage: React.FC<TrainingPlanPageProps> = ({
           />
         )}
         <div className="flex items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <h1
-              className="text-2xl font-bold tracking-tight truncate text-white"
-              style={{ textShadow: '0 1px 8px rgba(20, 12, 24, 0.22)' }}
-            >
-              {cleanTitle}
-            </h1>
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            {isEditingTitle && !isSessionActive ? (
+              <input
+                type="text"
+                autoFocus
+                value={titleDraft}
+                onChange={(e) => setTitleDraft(e.target.value)}
+                onBlur={handleSaveDayTitle}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSaveDayTitle();
+                  } else if (e.key === 'Escape') {
+                    setIsEditingTitle(false);
+                  }
+                }}
+                aria-label="编辑卡片名称"
+                className="min-w-0 flex-1 max-w-[200px] rounded-[8px] border-[0.5px] border-white/55 bg-white/18 px-2 py-0.5 text-2xl font-bold tracking-tight text-white outline-none placeholder:text-white/55"
+              />
+            ) : (
+              <h1
+                role={!isSessionActive ? 'button' : undefined}
+                tabIndex={!isSessionActive ? 0 : undefined}
+                title={!isSessionActive ? '点击编辑名称' : undefined}
+                onClick={() => {
+                  if (isSessionActive) return;
+                  playSfx('tap');
+                  setTitleDraft(cleanTitle);
+                  setIsEditingTitle(true);
+                }}
+                onKeyDown={(e) => {
+                  if (isSessionActive) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    playSfx('tap');
+                    setTitleDraft(cleanTitle);
+                    setIsEditingTitle(true);
+                  }
+                }}
+                className={`text-2xl font-bold tracking-tight truncate text-white ${
+                  !isSessionActive ? 'cursor-text active:opacity-75' : ''
+                }`}
+                style={{ textShadow: '0 1px 8px rgba(20, 12, 24, 0.22)' }}
+              >
+                {cleanTitle}
+              </h1>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -1082,10 +1167,51 @@ export const TrainingPlanPage: React.FC<TrainingPlanPageProps> = ({
           </span>
         </div>
 
-        {currentDay.subtitle && !isSessionActive && (
-          <p className="text-xs mb-6 leading-relaxed text-white/80">
-            {currentDay.subtitle}
-          </p>
+        {!isSessionActive && (
+          isEditingSubtitle ? (
+            <input
+              type="text"
+              autoFocus
+              value={subtitleDraft}
+              onChange={(e) => setSubtitleDraft(e.target.value)}
+              onBlur={handleSaveDaySubtitle}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSaveDaySubtitle();
+                } else if (e.key === 'Escape') {
+                  setIsEditingSubtitle(false);
+                }
+              }}
+              placeholder="输入备注"
+              aria-label="编辑卡片备注"
+              className="w-full mb-6 rounded-[8px] border-[0.5px] border-white/45 bg-white/16 px-2.5 py-1.5 text-xs leading-relaxed text-white placeholder:text-white/55 outline-none"
+            />
+          ) : (
+            <p
+              role="button"
+              tabIndex={0}
+              title="点击编辑备注"
+              onClick={() => {
+                playSfx('tap');
+                setSubtitleDraft(currentDay.subtitle || '');
+                setIsEditingSubtitle(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  playSfx('tap');
+                  setSubtitleDraft(currentDay.subtitle || '');
+                  setIsEditingSubtitle(true);
+                }
+              }}
+              className={`text-xs mb-6 leading-relaxed cursor-text active:opacity-75 ${
+                currentDay.subtitle ? 'text-white/80' : 'text-white/48'
+              }`}
+            >
+              {currentDay.subtitle || '添加备注'}
+            </p>
+          )
         )}
 
         {currentDay.exercises.length === 0 ? (
@@ -1171,7 +1297,11 @@ export const TrainingPlanPage: React.FC<TrainingPlanPageProps> = ({
                           alt={exDetail.name}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-contain"
+                          className={`w-full h-full ${
+                            exDetail.coverImage.includes('hasaneyldrm/exercises-dataset')
+                              ? 'object-cover object-center bg-[#F4F4F4]'
+                              : 'object-contain bg-white'
+                          }`}
                           referrerPolicy="no-referrer"
                           onError={() =>
                             setFailedThumbIds((prev) => ({ ...prev, [exDetail.id]: true }))
@@ -1774,6 +1904,7 @@ export const TrainingPlanPage: React.FC<TrainingPlanPageProps> = ({
       <ExerciseDetailModal
         exercise={activeDetailExercise}
         workoutLogs={workoutLogs}
+        bodyGender={bodyGender}
         onClose={() => {
           setSelectedExerciseId(null);
           setPreviewExternal(null);

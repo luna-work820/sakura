@@ -58,11 +58,11 @@ const DEFAULT_FIVE_LIFTS: Array<{
   targetKg: number;
   labelColor: string;
 }> = [
-  { key: 'squat', label: '深蹲', fullName: '深蹲', previousKg: 20, currentKg: 30, targetKg: 60, labelColor: '#9A5B6B' },
-  { key: 'bench', label: '卧推', fullName: '卧推', previousKg: 20, currentKg: 30, targetKg: 40, labelColor: '#8C6253' },
-  { key: 'deadlift', label: '硬拉', fullName: '硬拉', previousKg: 45, currentKg: 60, targetKg: 70, labelColor: '#967264' },
-  { key: 'clean', label: '高翻', fullName: '高翻', previousKg: 20, currentKg: 30, targetKg: 45, labelColor: '#7E5C4E' },
-  { key: 'landmine', label: '地雷管', fullName: '地雷管', previousKg: 5, currentKg: 10, targetKg: 20, labelColor: '#A05C72' },
+  { key: 'squat', label: '深蹲', fullName: '深蹲', previousKg: 0, currentKg: 0, targetKg: 0, labelColor: '#9A5B6B' },
+  { key: 'bench', label: '卧推', fullName: '卧推', previousKg: 0, currentKg: 0, targetKg: 0, labelColor: '#8C6253' },
+  { key: 'deadlift', label: '硬拉', fullName: '硬拉', previousKg: 0, currentKg: 0, targetKg: 0, labelColor: '#967264' },
+  { key: 'clean', label: '高翻', fullName: '高翻', previousKg: 0, currentKg: 0, targetKg: 0, labelColor: '#7E5C4E' },
+  { key: 'landmine', label: '地雷管', fullName: '地雷管', previousKg: 0, currentKg: 0, targetKg: 0, labelColor: '#A05C72' },
 ];
 
 function parseNumericKg(val?: string, fallback = 0): number {
@@ -101,15 +101,18 @@ export const StrengthRadarChart: React.FC<StrengthRadarChartProps> = ({
           ? matched.currentKg
           : parseNumericKg(matched?.val2, fallback.currentKg);
       const targetKg =
-        typeof matched?.targetKg === 'number' && matched.targetKg > 0
+        typeof matched?.targetKg === 'number'
           ? matched.targetKg
           : fallback.targetKg;
 
-      const rawRatio = matched?.invertProgress
-        ? currentKg > 0
-          ? targetKg / currentKg
-          : 0
-        : currentKg / Math.max(0.1, targetKg);
+      const rawRatio =
+        targetKg > 0
+          ? matched?.invertProgress
+            ? currentKg > 0
+              ? targetKg / currentKg
+              : 0
+            : currentKg / targetKg
+          : 0;
 
       const score = Math.max(18, Math.min(104, Math.round(rawRatio * 100)));
 

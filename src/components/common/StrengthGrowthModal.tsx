@@ -18,11 +18,11 @@ interface StrengthGrowthModalProps {
 }
 
 const DEFAULT_DIMS: StrengthProgressEntry[] = [
-  { exercise: '深蹲', unit: 'kg', date1: '上阶段', val1: '20 kg', date2: '', val2: '30 kg', growth: '+50%', previousKg: 20, currentKg: 30, targetKg: 60 },
-  { exercise: '卧推', unit: 'kg', date1: '上阶段', val1: '20 kg', date2: '', val2: '30 kg', growth: '+50%', previousKg: 20, currentKg: 30, targetKg: 40 },
-  { exercise: '硬拉', unit: 'kg', date1: '上阶段', val1: '45 kg', date2: '', val2: '60 kg', growth: '+33.3%', previousKg: 45, currentKg: 60, targetKg: 70 },
-  { exercise: '高翻', unit: 'kg', date1: '上阶段', val1: '20 kg', date2: '', val2: '30 kg', growth: '+50%', previousKg: 20, currentKg: 30, targetKg: 45 },
-  { exercise: '地雷管', unit: 'kg', date1: '上阶段', val1: '5 kg', date2: '', val2: '10 kg', growth: '+100%', previousKg: 5, currentKg: 10, targetKg: 20 },
+  { exercise: '深蹲', unit: 'kg', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
+  { exercise: '卧推', unit: 'kg', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
+  { exercise: '硬拉', unit: 'kg', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
+  { exercise: '高翻', unit: 'kg', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
+  { exercise: '地雷管', unit: 'kg', date1: '', val1: '0 kg', date2: '', val2: '0 kg', growth: '0%', previousKg: 0, currentKg: 0, targetKg: 0 },
 ];
 
 const UNIT_OPTIONS: Array<{ value: StrengthMetricUnit; label: string }> = [
@@ -81,15 +81,15 @@ export const StrengthGrowthModal: React.FC<StrengthGrowthModalProps> = ({
       const previousKg =
         typeof existing.previousKg === 'number'
           ? existing.previousKg
-          : parseNumeric(existing.val1, def.previousKg ?? 20);
+          : parseNumeric(existing.val1, def.previousKg ?? 0);
       const currentKg =
         typeof existing.currentKg === 'number'
           ? existing.currentKg
-          : parseNumeric(existing.val2, def.currentKg ?? 30);
+          : parseNumeric(existing.val2, def.currentKg ?? 0);
       const targetKg =
-        typeof existing.targetKg === 'number' && existing.targetKg > 0
+        typeof existing.targetKg === 'number'
           ? existing.targetKg
-          : def.targetKg ?? 60;
+          : def.targetKg ?? 0;
 
       return {
         ...existing,
@@ -164,7 +164,7 @@ export const StrengthGrowthModal: React.FC<StrengthGrowthModalProps> = ({
       const unitText = formatStrengthUnitLabel(unit);
       const prevVal = item.previousKg ?? 0;
       const currVal = item.currentKg ?? 0;
-      const targVal = Math.max(1, item.targetKg ?? 1);
+      const targVal = Math.max(0, item.targetKg ?? 0);
       const cleanName = item.exercise.trim() || DEFAULT_DIMS[idx]?.exercise || `维度${idx + 1}`;
       const existingHistory = Array.isArray(item.history) ? [...item.history] : [];
       const todayIdx = existingHistory.findIndex((h) => h.date === today);

@@ -19,7 +19,7 @@ export const DEFAULT_WORKOUT_PLANS: WorkoutPlan[] = [
           {
             exerciseId: 'ex_assisted_pullup',
             sets: 4,
-            reps: '1-2次',
+            reps: '2次',
             weightKg: 15,
             weightBasis: 'ASSISTED',
             restSeconds: 90,
@@ -28,7 +28,7 @@ export const DEFAULT_WORKOUT_PLANS: WorkoutPlan[] = [
           {
             exerciseId: 'ex_reverse_tbar_row',
             sets: 4,
-            reps: '8-12次',
+            reps: '10次',
             weightKg: 15,
             weightBasis: 'PLATE',
             restSeconds: 75,
@@ -45,7 +45,7 @@ export const DEFAULT_WORKOUT_PLANS: WorkoutPlan[] = [
           {
             exerciseId: 'ex_reverse_pec_deck',
             sets: 4,
-            reps: '6-8次',
+            reps: '8次',
             weightKg: 25,
             restSeconds: 60,
             customNotes: '强化三角肌后束与上背',
@@ -53,7 +53,7 @@ export const DEFAULT_WORKOUT_PLANS: WorkoutPlan[] = [
           {
             exerciseId: 'ex_kneeling_ab_wheel',
             sets: 2,
-            reps: '10-12次',
+            reps: '10次',
             weightKg: 0,
             restSeconds: 45,
             customNotes: '骨盆后倾，避免塌腰',
@@ -70,7 +70,7 @@ export const DEFAULT_WORKOUT_PLANS: WorkoutPlan[] = [
           {
             exerciseId: 'ex_hammer_chest_press',
             sets: 4,
-            reps: '5-6次',
+            reps: '6次',
             weightKg: 15,
             weightBasis: 'PLATE',
             restSeconds: 90,
@@ -79,7 +79,7 @@ export const DEFAULT_WORKOUT_PLANS: WorkoutPlan[] = [
           {
             exerciseId: 'ex_dumbbell_shoulder_press',
             sets: 3,
-            reps: '6-8次',
+            reps: '8次',
             weightKg: 7.5,
             weightBasis: 'PER_SIDE',
             restSeconds: 75,
@@ -156,7 +156,7 @@ export const DEFAULT_WORKOUT_PLANS: WorkoutPlan[] = [
           {
             exerciseId: 'ex_hanging_leg_raise',
             sets: 3,
-            reps: '10-12次',
+            reps: '10次',
             weightKg: 0,
             restSeconds: 60,
             customNotes: '前6次标准优先质量',
